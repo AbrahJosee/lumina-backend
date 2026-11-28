@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 @SecurityRequirement(name = "bearer")
 @Tag(name = "Usuarios", description = "Gestión de usuarios. Solo administrador.")
 public class UsuariosController {
@@ -52,10 +52,12 @@ public class UsuariosController {
         return servicio.crear(usuario);
     }
 
-    @Operation(summary = "Actualizar un usuario", description = "Si no se envía password, se mantiene la actual.")
+    @Operation(summary = "Actualizar un usuario",
+            description = "Si no se envía password, se mantiene la actual. Un administrador no puede cambiar su propio perfil.")
+    @ApiResponse(responseCode = "409", description = "Correo o RUN repetido, o cambio del propio perfil")
     @PutMapping("/{id}")
-    public Usuario actualizar(@PathVariable String id, @Valid @RequestBody Usuario usuario) {
-        return servicio.actualizar(id, usuario);
+    public Usuario actualizar(@PathVariable String id, @Valid @RequestBody Usuario usuario, Authentication auth) {
+        return servicio.actualizar(id, usuario, auth.getName());
     }
 
     @Operation(summary = "Eliminar un usuario", description = "Un administrador no puede eliminarse a sí mismo.")

@@ -57,12 +57,13 @@ public class AuthService {
 
     // El registro público siempre crea clientes; los otros roles los crea un administrador.
     public Usuario registrar(Registro datos) {
-        if (!datos.correo().matches(DOMINIOS)) {
+        String correo = datos.correo().trim();
+        if (!correo.matches(DOMINIOS)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Solo se aceptan correos @duoc.cl, @profesor.duoc.cl o @gmail.com");
         }
         Usuario usuario = new Usuario();
         usuario.setNombre(datos.nombre());
-        usuario.setCorreo(datos.correo().trim());
+        usuario.setCorreo(correo);
         usuario.setPassword(datos.password());
         usuario.setRegion(datos.region());
         usuario.setComuna(datos.comuna());

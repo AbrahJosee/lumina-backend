@@ -16,6 +16,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SecurityScheme(name = "bearer", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class LuminaApplication {
     public static void main(String[] args) {
+        // Atlas corta a veces el saludo TLS 1.3 de Java ("Received fatal alert: internal_error").
+        // Con TLS 1.2 la conexión es estable. Se puede cambiar con -Djdk.tls.client.protocols=...
+        if (System.getProperty("jdk.tls.client.protocols") == null) {
+            System.setProperty("jdk.tls.client.protocols", "TLSv1.2");
+        }
         SpringApplication.run(LuminaApplication.class, args);
     }
 }

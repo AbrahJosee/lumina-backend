@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/ordenes")
+@RequestMapping("/api/v1/ordenes")
 @SecurityRequirement(name = "bearer")
-@Tag(name = "Órdenes", description = "Compras. Cualquier usuario con sesión compra; administrador y vendedor las gestionan.")
+@Tag(name = "Órdenes", description = "Compras. Cualquier usuario con sesión compra; vendedor y administrador ven todas; solo el administrador cambia el estado.")
 public class OrdenesController {
     private final OrdenesService servicio;
 
@@ -54,7 +54,16 @@ public class OrdenesController {
         return servicio.listar();
     }
 
-    @Operation(summary = "Cambiar el estado", description = "pendiente, enviada, entregada o cancelada. Cancelar devuelve el stock.")
+    @Operation(summary = "Detalle de una orden", description = "Administrador o vendedor.")
+    @ApiResponse(responseCode = "404", description = "No existe")
+    @GetMapping("/{id}")
+    public Orden obtener(@PathVariable String id) {
+        return servicio.obtener(id);
+    }
+
+    @Operation(summary = "Cambiar el estado",
+            description = "Solo administrador. Flujo: pendiente → enviada → entregada; se puede cancelar desde pendiente o enviada. Cancelar devuelve el stock.")
+    @ApiResponse(responseCode = "409", description = "Transición no permitida")
     @PutMapping("/{id}/estado")
     public Orden cambiarEstado(@PathVariable String id, @RequestBody CambioEstado cambio) {
         return servicio.cambiarEstado(id, cambio.estado());

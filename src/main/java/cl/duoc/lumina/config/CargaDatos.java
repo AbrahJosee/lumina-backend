@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -40,7 +41,21 @@ public class CargaDatos implements CommandLineRunner {
     }
 
     @Override
-    public void run(String... args) throws IOException {
+    public void run(String... args) throws IOException, InterruptedException {
+        // Un corte de red al primer contacto con Atlas no debe tumbar el arranque: reintenta 5 veces.
+        for (int intento = 1; ; intento++) {
+            try {
+                cargar();
+                return;
+            } catch (DataAccessResourceFailureException e) {
+                if (intento == 5) throw e;
+                log.warn("MongoDB no respondió (intento {}/5): {}. Reintentando en 3 s", intento, e.getMessage());
+                Thread.sleep(3000);
+            }
+        }
+    }
+
+    private void cargar() throws IOException {
         if (categorias.count() == 0) {
             categorias.saveAll(leer("categorias.json", new TypeReference<List<Categoria>>() {}));
             log.info("Categorías cargadas");

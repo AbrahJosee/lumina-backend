@@ -22,8 +22,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/productos")
-@Tag(name = "Productos", description = "Catálogo. Leer es público; crear y editar requiere administrador o vendedor; eliminar, solo administrador.")
+@RequestMapping("/api/v1/productos")
+@Tag(name = "Productos", description = "Catálogo. Leer es público; crear, editar y eliminar, solo administrador.")
 public class ProductosController {
     private final ProductosService servicio;
 
@@ -45,7 +45,7 @@ public class ProductosController {
         return servicio.obtener(codigo);
     }
 
-    @Operation(summary = "Crear un producto")
+    @Operation(summary = "Crear un producto", description = "Solo administrador.")
     @ApiResponse(responseCode = "201", description = "Creado")
     @ApiResponse(responseCode = "409", description = "El código ya existe")
     @SecurityRequirement(name = "bearer")
@@ -55,7 +55,7 @@ public class ProductosController {
         return servicio.crear(producto);
     }
 
-    @Operation(summary = "Actualizar un producto")
+    @Operation(summary = "Actualizar un producto", description = "Solo administrador.")
     @SecurityRequirement(name = "bearer")
     @PutMapping("/{codigo}")
     public Producto actualizar(@PathVariable String codigo, @Valid @RequestBody Producto producto) {

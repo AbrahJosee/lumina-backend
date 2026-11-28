@@ -45,11 +45,24 @@ public class UsuariosService {
         return repositorio.save(usuario);
     }
 
-    public Usuario actualizar(String id, Usuario datos) {
+    public Usuario actualizar(String id, Usuario datos, String correoActual) {
         Usuario usuario = obtener(id);
-        if (!usuario.getCorreo().equalsIgnoreCase(datos.getCorreo())
-                && repositorio.existsByCorreoIgnoreCase(datos.getCorreo())) {
+        boolean cambiaCorreo = !usuario.getCorreo().equalsIgnoreCase(datos.getCorreo());
+        boolean cambiaPerfil = !usuario.getTipoUsuario().equals(datos.getTipoUsuario());
+        // Un administrador no puede quitarse su propio rol y quedar sin acceso.
+        if (cambiaPerfil && usuario.getCorreo().equalsIgnoreCase(correoActual)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No puedes cambiar tu propio perfil");
+        }
+        if (cambiaCorreo && repositorio.existsByCorreoIgnoreCase(datos.getCorreo())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
+        }
+        if (datos.getRun() != null && !datos.getRun().equals(usuario.getRun()) && repositorio.existsByRun(datos.getRun())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El RUN ya está registrado");
+        }
+        // Los tokens llevan el correo y el rol: si cambian, se invalida el refresh token
+        // para que el usuario tenga que iniciar sesión de nuevo con sus datos actuales.
+        if (cambiaCorreo || cambiaPerfil) {
+            usuario.setRefreshId(null);
         }
         usuario.setRun(datos.getRun());
         usuario.setNombre(datos.getNombre());
